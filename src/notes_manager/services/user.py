@@ -1,0 +1,38 @@
+from src.notes_manager.repository.user import create_user_repository, get_user_repository, create_profile_repository
+
+class UserNotFoundException(Exception):
+    pass
+
+class UserCreationException(Exception):
+    pass
+
+class DuplicateProfileException(Exception):
+    pass
+
+def create_user_service(user, db):
+    user=create_user_repository(user, db)
+
+    if not user:
+        raise UserCreationException("Failed to create user")
+    
+    return user
+
+def get_user_service(user_id, db):
+    user=get_user_repository(user_id, db)
+
+    if not user:
+        raise UserNotFoundException("User does not exist")
+    
+    return user
+
+def create_profile_service(profile, user_id, db):
+    user=get_user_repository(user_id, db)
+
+    if not user:
+        raise UserNotFoundException("User not found")
+    
+    if user.profile:
+        raise DuplicateProfileException("Profile already exists")
+    
+    return create_profile_repository(profile, user, db)
+
