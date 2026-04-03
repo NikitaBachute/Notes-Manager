@@ -4,17 +4,22 @@ from sqlalchemy.orm import joinedload
 
 
 def create_user_repository(user, db):
-    user = User(name=user.name, email=user.email)
+    db_user = User(name=user.name, email=user.email)
 
-    db.add(user)
+    db.add(db_user)
     db.commit()
-    db.refresh(user)
+    db.refresh(db_user)
 
-    return user
+    return db_user
 
 
 def get_user_repository(user_id, db):
-    return db.query(User).options(joinedload(User.profile)).filter(User.id == user_id).first()
+    return (
+        db.query(User)
+        .options(joinedload(User.profile))
+        .filter(User.id == user_id)
+        .first()
+    )
 
 
 def create_profile_repository(profile, user, db):
@@ -26,3 +31,22 @@ def create_profile_repository(profile, user, db):
     db.commit()
     db.refresh(profile)
     return profile
+
+
+def delete_user_repository(user_id, db):
+    db_user = db.query(User).filter(User.id == user_id).first()
+    db.delete(db_user)
+    db.commit()
+
+
+def update_profile_repository(db_user, profile, db):
+    if profile.username is not None:
+        db_user.profile.username = profile.username
+
+    if profile.bio is not None:
+        db_user.profile.bio = profile.bio
+
+    db.commit()
+    db.refresh(db_user)
+
+    return db_user

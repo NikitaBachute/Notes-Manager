@@ -12,4 +12,5 @@ class User(Base):
     email=Column(String, nullable=False, unique=True)
     created_at=Column(DateTime(timezone=True), server_default=func.now())
 
-    profile=relationship("Profile", uselist=False, back_populates="user")
+    profile=relationship("Profile", uselist=False, back_populates="user", cascade="all, delete-orphan")
+    posts=relationship("Post", back_populates="user", cascade="all, delete-orphan")

@@ -5,13 +5,16 @@ from src.notes_manager.services.user import (
     UserCreationException,
     get_user_service,
     create_profile_service,
-    DuplicateProfileException
+    DuplicateProfileException,
+    delete_user_service,
+    update_profile_service,
+    ProfileNotFoundException
 )
 from src.notes_manager.schemas.user import UserBase, UserResponse, UserProfileResponse
-from src.notes_manager.schemas.profile import ProfileBase, ProfileResponse
+from src.notes_manager.schemas.profile import ProfileBase, ProfileResponse, ProfileUpdate
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from uuid import UUID
 
 router = APIRouter()
@@ -51,3 +54,24 @@ def create_profile(profile: ProfileBase, user_id: UUID, db:Session=Depends(get_d
         raise HTTPException(status_code=409, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+@router.delete("/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(user_id: UUID, db:Session=Depends(get_db)):
+    try:
+        delete_user_service(user_id, db)
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=404, detail="Could not delete user")
+    
+
+@router.patch("/users/{user_id}")
+def update_profile(user_id: UUID, profile: ProfileUpdate, db:Session=Depends(get_db)):
+    try:
+        return update_profile_service(user_id, profile, db)
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ProfileNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Could not update user")

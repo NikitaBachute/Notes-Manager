@@ -11,5 +11,9 @@ def get_db():
     db = Session()
     try:
         yield db
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise e
     finally:
         db.close()
