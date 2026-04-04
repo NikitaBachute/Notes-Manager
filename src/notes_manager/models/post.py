@@ -15,3 +15,4 @@ class Post(Base):
     user_id=Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
 
     user=relationship("User", back_populates="posts")
+    tags=relationship("Tag", secondary="post_tags", back_populates="posts")

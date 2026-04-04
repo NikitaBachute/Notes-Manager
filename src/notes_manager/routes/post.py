@@ -20,16 +20,6 @@ def create_post(user_id: UUID, post: PostBase, db:Session=Depends(get_db)):
     except Exception as e:
         raise HTTPException(status_code=500, detail="Could not create post")
     
-@router.get("/posts/{user_id}", response_model=GetPostsResponse)
-def get_posts(user_id: UUID, db:Session=Depends(get_db)):
-    try:
-        posts = get_posts_service(user_id, db)
-        return {"posts": posts}
-    except UserNotFoundException as e:
-        raise HTTPException(status_code=404, detail=str(e))
-    except Exception as e:
-        raise HTTPException(status_code=500, detail="Could not fetch user posts")
-    
 @router.delete("/posts/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(post_id: UUID, user_id: UUID, db:Session=Depends(get_db)):
     try:
@@ -40,3 +30,16 @@ def delete_post(post_id: UUID, user_id: UUID, db:Session=Depends(get_db)):
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail="Could not delete post")
+    
+@router.get("/posts/{user_id}", response_model=GetPostsResponse)
+def get_posts(user_id:UUID, db:Session=Depends(get_db)):
+    try:
+        posts = get_posts_service(user_id, db)
+        return {
+            "posts": posts
+        }
+    except UserNotFoundException as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Could not delete post")
+

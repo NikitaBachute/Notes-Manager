@@ -75,3 +75,5 @@ def update_profile(user_id: UUID, profile: ProfileUpdate, db:Session=Depends(get
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail="Could not update user")
+    
+
